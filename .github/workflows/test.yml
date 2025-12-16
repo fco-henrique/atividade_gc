@@ -1,0 +1,40 @@
+name: Testes Automatizados Backend
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test-backend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Subir serviços com Docker Compose
+        run: docker compose up -d --build
+
+      - name: Aguardar backend
+        run: |
+          for i in {1..30}; do
+            if curl -s http://localhost:3000 > /dev/null; then
+              echo "Backend pronto"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+
+      - name: Executar testes
+        run: |
+          cd backend
+          npm install
+          npm test
+
+      - name: Encerrar containers
+        if: always()
+        run: docker compose down
