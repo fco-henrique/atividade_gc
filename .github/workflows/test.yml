@@ -31,7 +31,7 @@ jobs:
 
       - name: Executar testes
         run: |
-          cd backend
+          cd my-app/backend
           npm install
           npm test
 
